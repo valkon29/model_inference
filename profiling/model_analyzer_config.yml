@@ -1,0 +1,22 @@
+model_repository: /workspace/model_repository
+model_name: adaptive_lut_model
+
+output_model_repository: /workspace/model_analyzer_results
+
+profile_models:
+  - model_name: adaptive_lut_model
+    parameters:
+      - key: instance_group
+        values:
+          - { kind: KIND_CPU, count: 1 }
+          - { kind: KIND_CPU, count: 2 }
+      - key: dynamic_batching
+        values:
+          - { max_queue_delay_microseconds: 0 }
+          - { max_queue_delay_microseconds: 100 }
+
+perf_analyzer_opts:
+  measurement_mode: average
+  measurement_interval: 5000
+  concurrency: 1
+  batch_size: 1

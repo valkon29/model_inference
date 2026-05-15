@@ -1,0 +1,25 @@
+name: "adaptive_lut_model"
+backend: "python"
+max_batch_size: 1
+input [
+  {
+    name: "input_image"
+    data_type: TYPE_FP32
+    dims: [ 3, 256, 256 ]
+  }
+]
+output [
+  {
+    name: "output_image"
+    data_type: TYPE_FP32
+    dims: [ 3, 256, 256 ]
+  }
+]
+instance_group [
+  {
+    kind: KIND_CPU
+  }
+]
+dynamic_batching {
+  max_queue_delay_microseconds: 100
+}

@@ -1,0 +1,44 @@
+services:
+  triton-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adaptive_lut_triton
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+      - "8011:8011"
+    volumes:
+      - ./adaptive_lut_model:/workspace/adaptive_lut_model
+      - ./model_repository:/workspace/model_repository
+    command: >
+      tritonserver
+      --model-repository=/workspace/model_repository
+      --http-port=8000
+      --grpc-port=8001
+      --metrics-port=8011
+      --log-verbose=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v2/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  triton-sdk:
+    image: nvcr.io/nvidia/tritonserver:23.12-py3-sdk
+    container_name: adaptive_lut_sdk
+    network_mode: host
+    volumes:
+      - ./clients:/workspace/clients
+      - ./images:/workspace/images
+    depends_on:
+      - triton-server
+    command: tail -f /dev/null
+    profiles:
+      - sdk
+
+networks:
+  default:
+    name: adaptive_lut_network
